@@ -1,0 +1,55 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Public user profile containing basic info and subscription state.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "User email address" },
+        "role": { "type": "string", "description": "User role: user or admin" },
+        "subscription_end_date": { "type": "string", "format": "date-time", "description": "ISO timestamp of subscription end" },
+        "createdAt": { "type": "string", "description": "Creation timestamp" }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "UserPrivate": {
+      "title": "User Private Data",
+      "description": "Highly sensitive user data like encrypted BingX API keys.",
+      "type": "object",
+      "properties": {
+        "bingx_api_key_encrypted": { "type": "string" },
+        "bingx_secret_key_encrypted": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["updatedAt"]
+    },
+    "License": {
+      "title": "License Key",
+      "description": "System generated license keys.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string" },
+        "duration_days": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "used", "revoked"] },
+        "used_by": { "type": "string", "description": "User ID who claimed the key" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string", "description": "Used at timestamp" }
+      },
+      "required": ["key", "duration_days", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Stores user profiles."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Stores user's private encrypted API keys. docId is usually 'api_keys'"
+    },
+    "/licenses/{licenseId}": {
+      "schema": { "$ref": "#/entities/License" },
+      "description": "Stores active or used license keys."
+    }
+  }
+}
